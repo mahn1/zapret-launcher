@@ -324,7 +324,7 @@ namespace ZapretLauncher
             if (dlg.ShowDialog(W) == true)
             {
                 string d = System.IO.Path.GetDirectoryName(dlg.FileName);
-                if (Zapret.IsZapretDir(d)) LoadDir(d); else Toast("В этой папке нет bin\\winws.exe", Danger);
+                if (Zapret.IsZapretDir(d)) LoadDir(d); else Toast("Нужен winws2.exe или winws.exe в папке bin", Danger);
             }
         }
 
@@ -390,14 +390,14 @@ namespace ZapretLauncher
                 });
                 logPos = 0;
                 await Task.Delay(900);
-                bool alive = Process.GetProcesses().Any(p => p.Id == pid);
+                bool alive = Zapret.WinwsRunning(pid);
                 TailWinwsLog();
-                if (!alive) throw new Exception("winws.exe завершился сразу после запуска — смотрите журнал");
+                if (!alive) throw new Exception("Движок zapret завершился сразу после запуска — смотрите журнал");
                 Settings.Set("running", s);
                 expectRun = true; runStrategy = s; ytFails = dcFails = 0;
                 since = DateTime.Now;
                 Settings.Set("since", since.Value.Ticks.ToString());
-                Log("winws.exe запущен (PID " + pid + ")");
+                Log("Движок zapret запущен (PID " + pid + ")");
                 F<TextBlock>("StateText").Text = "Проверка связи…";
                 F<TextBlock>("StateSub").Text = "YouTube и Discord";
                 int[] r = await RunPings();
@@ -424,7 +424,7 @@ namespace ZapretLauncher
             try
             {
                 await Task.Run(() => Zapret.StopWinws());
-                Log("winws.exe остановлен");
+                Log("Движок zapret остановлен");
                 SetState(State.Off, null);
                 Toast("Обход выключен", Grey);
             }
@@ -534,8 +534,8 @@ namespace ZapretLauncher
             // точнее всего — время старта winws (без прав для чужого процесса недоступно)
             try
             {
-                var ps = Process.GetProcessesByName("winws");
-                if (ps.Length > 0) return ps.Min(p => p.StartTime);
+                var started = Zapret.EngineStartTime();
+                if (started.HasValue) return started.Value;
             }
             catch { }
             string saved = Settings.Get("since");
@@ -646,8 +646,9 @@ namespace ZapretLauncher
                 int yt = -1, dc = -1;
                 try
                 {
-                    await Task.Run(() => { if (Zapret.WinwsRunning()) Zapret.StopWinws(); z.Start(s); });
+                    int pid = await Task.Run(() => { if (Zapret.WinwsRunning()) Zapret.StopWinws(); return z.Start(s); });
                     await Task.Delay(1200);
+                    if (!Zapret.WinwsRunning(pid)) throw new Exception("Движок zapret завершился при запуске");
                     var r = await RunPings();
                     yt = r[0]; dc = r[1];
                 }
@@ -685,17 +686,17 @@ namespace ZapretLauncher
             if (watch && Zapret.IsAdmin() && restarts.Count < 3 && runStrategy != null)
             {
                 restarts.Add(DateTime.Now);
-                Log("Сторож: winws.exe остановился, перезапуск (" + restarts.Count + "/3)");
-                Toast("winws остановился — сторож перезапускает обход", Warn);
+                Log("Сторож: движок zapret остановился, перезапуск (" + restarts.Count + "/3)");
+                Toast("Движок zapret остановился — сторож перезапускает обход", Warn);
                 SetState(State.Off, null);
                 Select(runStrategy);
                 Start();
             }
             else
             {
-                Log("winws.exe остановился");
+                Log("Движок zapret остановился");
                 SetState(State.Off, null);
-                Toast("winws.exe остановился" + (watch && restarts.Count >= 3 ? " — сторож сдался после 3 попыток за 5 минут" : ""), Danger);
+                Toast("Движок zapret остановился" + (watch && restarts.Count >= 3 ? " — сторож сдался после 3 попыток за 5 минут" : ""), Danger);
             }
         }
 

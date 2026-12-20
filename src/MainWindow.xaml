@@ -445,7 +445,7 @@
               <Grid>
                 <StackPanel Margin="24,20,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
                   <TextBlock Text="Обход блокировок" Style="{StaticResource H1}"/>
-                  <TextBlock Text="Discord · YouTube · winws" Foreground="{StaticResource Sub}" Margin="0,2,0,0"/>
+                  <TextBlock Text="Discord · YouTube · zapret" Foreground="{StaticResource Sub}" Margin="0,2,0,0"/>
                 </StackPanel>
                 <StackPanel x:Name="UptimeBox" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,20,24,0" Opacity="0">
                   <TextBlock Text="В РАБОТЕ" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource Sub}" HorizontalAlignment="Right"/>
@@ -563,7 +563,7 @@
               <StackPanel>
                 <CheckBox x:Name="TglAutostart" Style="{StaticResource Toggle}" Content="Запускать вместе с Windows — сразу в трей, без запроса UAC"/>
                 <CheckBox x:Name="TglAutoOn" Style="{StaticResource Toggle}" Content="Включать обход при запуске лаунчера (последняя стратегия)"/>
-                <CheckBox x:Name="TglWatch" Style="{StaticResource Toggle}" Content="Сторож: перезапускать winws при падении и предупреждать, если YouTube или Discord перестали отвечать"/>
+                <CheckBox x:Name="TglWatch" Style="{StaticResource Toggle}" Content="Сторож: перезапускать zapret при сбое и предупреждать, если YouTube или Discord перестали отвечать"/>
               </StackPanel>
             </Border>
 
